@@ -12,6 +12,614 @@ const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 const smsNumber = import.meta.env.VITE_DISPATCH_SMS_NUMBER || "+2348000000000";
 
+const models = {
+  "Acura": [
+    "MDX",
+    "TL",
+    "RDX"
+  ],
+  "Ashok Leyland": [
+    "Dost",
+    "Boss",
+    "Partner"
+  ],
+  "Aston Martin": [
+    "DB11",
+    "DB12",
+    "DBX",
+    "Vantage"
+  ],
+  "Audi": [
+    "A4",
+    "A6",
+    "Q5",
+    "Q7"
+  ],
+  "BAIC": [
+    "X35",
+    "X55",
+    "X65",
+    "BJ40",
+    "BJ80"
+  ],
+  "BMW": [
+    "3 Series",
+    "5 Series",
+    "X3",
+    "X5",
+    "1 Series",
+    "2 Series",
+    "4 Series",
+    "6 Series",
+    "7 Series",
+    "8 Series",
+    "X1",
+    "X2",
+    "X4",
+    "X6",
+    "X7"
+  ],
+  "BYD": [
+    "Atto 3",
+    "Dolphin",
+    "Seal",
+    "Han",
+    "Tang",
+    "Song Plus"
+  ],
+  "Bentley": [
+    "Bentayga",
+    "Continental GT",
+    "Flying Spur"
+  ],
+  "Buick": [
+    "Enclave",
+    "Encore",
+    "Envision",
+    "Regal"
+  ],
+  "Cadillac": [
+    "Escalade",
+    "CTS",
+    "XT5",
+    "XT6",
+    "SRX"
+  ],
+  "Changan": [
+    "CS35 Plus",
+    "CS55 Plus",
+    "CS75 Plus",
+    "Alsvin",
+    "Eado",
+    "UNI-T",
+    "UNI-K"
+  ],
+  "Chery": [
+    "Tiggo 2",
+    "Tiggo 4",
+    "Tiggo 7",
+    "Tiggo 8",
+    "Arrizo 5",
+    "Arrizo 6"
+  ],
+  "Chevrolet": [
+    "Cruze",
+    "Equinox"
+  ],
+  "Chrysler": [
+    "300",
+    "Pacifica",
+    "Town & Country"
+  ],
+  "Citroën": [
+    "C3",
+    "C4",
+    "C5 Aircross",
+    "Berlingo"
+  ],
+  "DFSK": [
+    "Glory 580",
+    "Glory 500",
+    "C35"
+  ],
+  "Dacia": [
+    "Duster",
+    "Sandero",
+    "Logan"
+  ],
+  "Daewoo": [
+    "Matiz",
+    "Lanos",
+    "Nubira",
+    "Leganza"
+  ],
+  "Daihatsu": [
+    "Terios",
+    "Mira",
+    "Charade",
+    "Sirion"
+  ],
+  "Dodge": [
+    "Charger",
+    "Challenger",
+    "Durango",
+    "Journey",
+    "Caliber"
+  ],
+  "Dongfeng": [
+    "AX7",
+    "Rich",
+    "Shine",
+    "580"
+  ],
+  "FAW": [
+    "Bestune T77",
+    "Bestune T99",
+    "V2"
+  ],
+  "Ferrari": [
+    "Roma",
+    "Portofino",
+    "488",
+    "F8",
+    "Purosangue"
+  ],
+  "Fiat": [
+    "500",
+    "Panda",
+    "Tipo",
+    "Ducato"
+  ],
+  "Ford": [
+    "Edge",
+    "Explorer",
+    "Escape",
+    "Focus",
+    "Fusion",
+    "Fiesta",
+    "Ranger",
+    "F-150",
+    "Transit",
+    "Expedition",
+    "Mustang"
+  ],
+  "Foton": [
+    "Tunland",
+    "View",
+    "Toano",
+    "Aumark"
+  ],
+  "GAC": [
+    "GS3",
+    "GS4",
+    "GS5",
+    "GS8",
+    "GA4",
+    "GA6",
+    "GN8",
+    "Emkoo",
+    "Empow"
+  ],
+  "GMC": [
+    "Yukon",
+    "Terrain",
+    "Acadia",
+    "Sierra"
+  ],
+  "Geely": [
+    "Coolray",
+    "Emgrand",
+    "Azkarra",
+    "Okavango",
+    "Monjaro"
+  ],
+  "Genesis": [
+    "G70",
+    "G80",
+    "G90",
+    "GV70",
+    "GV80"
+  ],
+  "Great Wall": [
+    "Wingle 5",
+    "Wingle 7",
+    "Poer"
+  ],
+  "Haval": [
+    "H2",
+    "H6",
+    "H9",
+    "Jolion"
+  ],
+  "Honda": [
+    "Accord",
+    "Civic",
+    "CR-V",
+    "Pilot",
+    "Odyssey",
+    "City",
+    "Fit",
+    "HR-V",
+    "Passport",
+    "Crosstour"
+  ],
+  "Hummer": [
+    "H2",
+    "H3",
+    "EV"
+  ],
+  "Hyundai": [
+    "Elantra",
+    "Sonata",
+    "Tucson",
+    "Santa Fe",
+    "Accent",
+    "i10",
+    "i20",
+    "i30",
+    "Creta",
+    "Starex",
+    "Palisade"
+  ],
+  "Infiniti": [
+    "FX",
+    "Q50",
+    "QX60"
+  ],
+  "Innoson": [
+    "G5",
+    "G6",
+    "G40",
+    "G80",
+    "Caris",
+    "Ikenga",
+    "IVM 5000"
+  ],
+  "Isuzu": [
+    "D-Max",
+    "MU-X",
+    "N-Series"
+  ],
+  "Iveco": [
+    "Daily",
+    "Eurocargo",
+    "S-Way"
+  ],
+  "JAC": [
+    "J4",
+    "J7",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "T6",
+    "T8",
+    "T9"
+  ],
+  "JMC": [
+    "Vigus",
+    "Boarding",
+    "Carryall"
+  ],
+  "Jaguar": [
+    "XF",
+    "XJ",
+    "F-Pace",
+    "E-Pace",
+    "XE"
+  ],
+  "Jeep": [
+    "Wrangler",
+    "Cherokee",
+    "Grand Cherokee",
+    "Compass",
+    "Renegade"
+  ],
+  "Jetour": [
+    "X70",
+    "X90",
+    "Dashing",
+    "T2"
+  ],
+  "Kia": [
+    "Rio",
+    "Sportage",
+    "Sorento",
+    "Optima",
+    "Picanto",
+    "Cerato",
+    "Forte",
+    "K5",
+    "Seltos",
+    "Carnival",
+    "Telluride"
+  ],
+  "Lamborghini": [
+    "Urus",
+    "Huracan",
+    "Aventador",
+    "Revuelto"
+  ],
+  "Land Rover": [
+    "Range Rover",
+    "Discovery",
+    "Defender",
+    "Range Rover Sport",
+    "Range Rover Evoque",
+    "Range Rover Velar",
+    "Discovery Sport",
+    "Freelander"
+  ],
+  "Lexus": [
+    "RX",
+    "ES",
+    "GX",
+    "IS",
+    "LX",
+    "NX",
+    "UX",
+    "GS",
+    "LS",
+    "RC"
+  ],
+  "Lincoln": [
+    "Navigator",
+    "Aviator",
+    "MKX",
+    "MKZ",
+    "Nautilus"
+  ],
+  "MAN": [
+    "TGL",
+    "TGM",
+    "TGS",
+    "TGX"
+  ],
+  "MG": [
+    "MG3",
+    "MG5",
+    "MG6",
+    "ZS",
+    "HS",
+    "RX5"
+  ],
+  "Mahindra": [
+    "Scorpio",
+    "XUV500",
+    "XUV700",
+    "Thar",
+    "Pik Up"
+  ],
+  "Maserati": [
+    "Ghibli",
+    "Levante",
+    "Quattroporte",
+    "Grecale"
+  ],
+  "Maxus": [
+    "T60",
+    "T90",
+    "G10",
+    "V80"
+  ],
+  "Mazda": [
+    "Mazda3",
+    "Mazda6",
+    "CX-5"
+  ],
+  "McLaren": [
+    "570S",
+    "720S",
+    "Artura",
+    "GT"
+  ],
+  "Mercedes-Benz": [
+    "C-Class",
+    "E-Class",
+    "GLE",
+    "GLK",
+    "S-Class",
+    "A-Class",
+    "B-Class",
+    "CLA",
+    "CLS",
+    "GLA",
+    "GLB",
+    "GLC",
+    "GLS",
+    "G-Class",
+    "ML-Class",
+    "GL-Class",
+    "Sprinter",
+    "Vito"
+  ],
+  "Mini": [
+    "Cooper",
+    "Countryman",
+    "Clubman"
+  ],
+  "Mitsubishi": [
+    "Outlander",
+    "Pajero",
+    "Lancer"
+  ],
+  "Nissan": [
+    "Altima",
+    "Sentra",
+    "Pathfinder",
+    "Murano",
+    "Sunny",
+    "Almera",
+    "Maxima",
+    "Note",
+    "Juke",
+    "Qashqai",
+    "X-Trail",
+    "Patrol",
+    "Navara",
+    "Frontier",
+    "Primera"
+  ],
+  "Opel": [
+    "Astra",
+    "Corsa",
+    "Insignia",
+    "Mokka",
+    "Vectra"
+  ],
+  "Peugeot": [
+    "206",
+    "307",
+    "406",
+    "508",
+    "207",
+    "208",
+    "301",
+    "308",
+    "407",
+    "3008",
+    "5008",
+    "Partner",
+    "Boxer"
+  ],
+  "Pontiac": [
+    "Vibe",
+    "G6",
+    "Grand Prix"
+  ],
+  "Porsche": [
+    "Cayenne",
+    "Macan",
+    "Panamera",
+    "911",
+    "Taycan"
+  ],
+  "Proton": [
+    "Saga",
+    "Persona",
+    "X50",
+    "X70"
+  ],
+  "Ram": [
+    "1500",
+    "2500",
+    "3500",
+    "ProMaster"
+  ],
+  "Renault": [
+    "Clio",
+    "Megane",
+    "Duster",
+    "Koleos",
+    "Logan"
+  ],
+  "Rolls-Royce": [
+    "Ghost",
+    "Phantom",
+    "Cullinan",
+    "Wraith"
+  ],
+  "SEAT": [
+    "Ibiza",
+    "Leon",
+    "Ateca",
+    "Arona"
+  ],
+  "Scania": [
+    "P Series",
+    "G Series",
+    "R Series",
+    "S Series"
+  ],
+  "Scion": [
+    "tC",
+    "xB",
+    "xD",
+    "FR-S"
+  ],
+  "Sinotruk": [
+    "HOWO",
+    "Sitrak"
+  ],
+  "Skoda": [
+    "Octavia",
+    "Superb",
+    "Kodiaq",
+    "Karoq",
+    "Fabia"
+  ],
+  "SsangYong": [
+    "Rexton",
+    "Korando",
+    "Tivoli",
+    "Actyon"
+  ],
+  "Subaru": [
+    "Forester",
+    "Outback",
+    "Legacy",
+    "Impreza",
+    "WRX",
+    "Crosstrek"
+  ],
+  "Suzuki": [
+    "Swift",
+    "Vitara"
+  ],
+  "Tata": [
+    "Nexon",
+    "Harrier",
+    "Safari",
+    "Tiago",
+    "Xenon"
+  ],
+  "Tesla": [
+    "Model S",
+    "Model 3",
+    "Model X",
+    "Model Y",
+    "Cybertruck"
+  ],
+  "Toyota": [
+    "Corolla",
+    "Camry",
+    "Highlander",
+    "RAV4",
+    "Sienna",
+    "Land Cruiser",
+    "Hilux",
+    "Venza",
+    "Avalon",
+    "Yaris",
+    "Hiace",
+    "Coaster",
+    "Prado",
+    "Fortuner",
+    "Matrix",
+    "4Runner",
+    "Tacoma",
+    "Tundra",
+    "Avensis",
+    "Picnic",
+    "Verso"
+  ],
+  "Volkswagen": [
+    "Golf",
+    "Passat",
+    "Tiguan",
+    "Jetta",
+    "Polo",
+    "Touareg",
+    "Transporter",
+    "Amarok",
+    "Sharan",
+    "Beetle"
+  ],
+  "Volvo": [
+    "XC60",
+    "XC90"
+  ]
+};
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [location, setLocation] = useState(null);
@@ -20,7 +628,48 @@ function App() {
   const [sosState, setSosState] = useState("idle");
   const [countdown, setCountdown] = useState(5);
   const [issue, setIssue] = useState("Breakdown");
-  const [vehicle, setVehicle] = useState("");
+  const [brand, setBrand] = useState("");
+  const [model, setModel] = useState("");
+  const [year, setYear] = useState("");
+  const [otherBrand, setOtherBrand] = useState("");
+  const [otherModel, setOtherModel] = useState("");
+  const [otherYear, setOtherYear] = useState("");
+  const [description, setDescription] = useState("");
+  const [session, setSession] = useState(null);
+  const [accountMode, setAccountMode] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [accountNotice, setAccountNotice] = useState("");
+  const [accountBusy, setAccountBusy] = useState(false);
+  const actualBrand = brand === "Other" ? otherBrand.trim() : brand;
+  const actualModel = model === "Other" || brand === "Other" ? otherModel.trim() : model;
+  const actualYear = year === "Other" ? otherYear : year;
+  const vehicle = [actualBrand, actualModel, actualYear].filter(Boolean).join(" ");
+  useEffect(() => {
+    if (!supabase) return;
+    const {data: {subscription}} = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+    return () => subscription.unsubscribe();
+  }, []);
+  async function accountAction(e) {
+    e.preventDefault();
+    if (!supabase) { setAccountNotice("Account service unavailable."); return; }
+    setAccountBusy(true); setAccountNotice("");
+    try {
+      let result;
+      if (accountMode === "register" && session?.user?.is_anonymous) {
+        result = await supabase.auth.updateUser({email, password}, {emailRedirectTo: window.location.origin});
+      } else if (accountMode === "register") {
+        result = await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});
+      } else {
+        result = await supabase.auth.signInWithPassword({email,password});
+      }
+      if (result.error) throw result.error;
+      setPassword("");
+      setAccountNotice(accountMode === "register" ? "Check your email to confirm your account if required." : "Signed in successfully.");
+      setAccountMode("");
+    } catch (error) { setAccountNotice(error.message); }
+    finally { setAccountBusy(false); }
+  }
   const [phone, setPhone] = useState("");
   const [notice, setNotice] = useState("");
   const [requestId, setRequestId] = useState("");
@@ -84,6 +733,9 @@ function App() {
       captureLocation();
       return;
     }
+    if (!phone.trim() || (issue === "Other" && !description.trim()) || (brand === "Other" && !actualBrand) || ((model === "Other" || brand === "Other") && !actualModel) || (year === "Other" && (!/^\d{4}$/.test(actualYear) || Number(actualYear)<1886 || Number(actualYear)>new Date().getFullYear()+1))) {
+      setNotice("Enter your phone number and complete any selected Other fields with valid details."); return;
+    }
     setCountdown(5);
     setSosState("counting");
     setNotice("SOS will be sent in 5 seconds. Cancel if this was accidental.");
@@ -97,15 +749,27 @@ function App() {
   async function dispatchRequest() {
     setSosState("sending");
     const payload = {
-      issue_type: issue, vehicle_details: vehicle || null, phone: phone || null,
-      latitude: location?.lat, longitude: location?.lng, status: "waiting",
-      created_at: new Date().toISOString()
+      service_type: issue, issue_description: issue === "Other" ? description.trim() : null,
+      vehicle_brand: actualBrand || null, vehicle_model: actualModel || null,
+      vehicle_year: actualYear ? Number(actualYear) : null,
+      customer_phone: phone.trim(), latitude: location?.lat, longitude: location?.lng,
+      location: locationLabel
     };
     try {
       if (supabase) {
-        const { data, error } = await supabase.from("rescue_requests").insert(payload).select("id").single();
+        const {data: current, error: sessionError} = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+        let active = current.session;
+        if (!active) {
+          const {data, error} = await supabase.auth.signInAnonymously();
+          if (error) throw error;
+          active = data.session;
+        }
+        if (!active) throw new Error("No active session");
+        const {data, error} = await supabase.functions.invoke("create-rescue-request", {body: payload, headers:{Authorization: `Bearer ${active.access_token}`}});
         if (error) throw error;
-        setRequestId(data.id);
+        if (!data?.success || !data?.request?.id) throw new Error("Request not confirmed");
+        setRequestId(data.request.id);
         setSosState("sent");
         setNotice("Your request has been submitted. A dispatcher will need to confirm a responder.");
       } else {
@@ -115,6 +779,7 @@ function App() {
         setNotice("Demo request created on this device only. Connect Supabase before accepting real emergencies.");
       }
     } catch (e) {
+      console.error("Rescue request failed", e);
       setSosState("idle");
       setNotice("We couldn't submit the request online. Use the SMS fallback below or call your local emergency contact.");
     }
@@ -122,7 +787,7 @@ function App() {
 
   const sendSMSFallback = () => {
     const coords = location ? `${location.lat}, ${location.lng}` : "GPS unavailable";
-    const body = `AUTORELIEF SOS. I need roadside assistance. Issue: ${issue}. Vehicle: ${vehicle || "Not provided"}. Location: ${coords}. Phone: ${phone || "Not provided"}.`;
+    const body = `AUTORELIEF SOS. I need roadside assistance. Issue: ${issue === "Other" ? description : issue}. Vehicle: ${vehicle || "Not provided"}. Location: ${coords}. Phone: ${phone || "Not provided"}.`;
     window.location.href = `sms:${smsNumber}?body=${encodeURIComponent(body)}`;
   };
 
@@ -161,6 +826,13 @@ function App() {
       </header>
 
       <main>
+        <section className="section" id="account" style={{paddingTop:24,paddingBottom:24}}>
+          <div style={{display:"flex",gap:12,flexWrap:"wrap",alignItems:"center"}}>
+          {session && !session.user.is_anonymous ? <><span>Signed in: {session.user.email}</span><button className="btn btn-quiet" onClick={async()=>{const {error}=await supabase.auth.signOut();setAccountNotice(error?error.message:"Signed out.");}}>Log out</button></> : <><button className="btn btn-primary" onClick={()=>setAccountMode("register")}>Create account</button><button className="btn btn-quiet" onClick={()=>setAccountMode("login")}>Log in</button><a className="btn btn-quiet" href="#rescue" onClick={()=>setAccountMode("")}>Continue as guest</a></>}
+          </div>
+          {accountMode && <form className="provider-form" style={{maxWidth:480,marginTop:16}} onSubmit={accountAction}><h3>{accountMode === "register" ? "Create customer account" : "Log in"}</h3><label className="field-label">Email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label className="field-label">Password<input type="password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="btn btn-primary" disabled={accountBusy}>{accountBusy ? "Please wait…" : accountMode === "register" ? "Register" : "Log in"}</button><button type="button" className="btn btn-quiet" onClick={()=>setAccountMode("")}>Cancel</button></form>}
+          {accountNotice && <p role="status">{accountNotice}</p>}
+        </section>
         <section className="hero">
           <div className="hero-copy">
             <div className="eyebrow"><span className="pulse-dot"></span> LAGOS PILOT • BUILT FOR THE UNEXPECTED</div>
@@ -196,7 +868,15 @@ function App() {
             <div className="location-box"><div className="location-icon"><MapPin/></div><div className="location-text"><b>Your current location</b><small>{locationLabel}</small></div><button className="locate-btn" onClick={captureLocation} disabled={locating}>{locating ? "Locating…" : "Capture GPS"}</button></div>
             {location && <div id="map" className="map-box" aria-label="Map showing your current location"></div>}
             <label className="field-label" htmlFor="issue">What happened?</label><select id="issue" value={issue} onChange={e=>setIssue(e.target.value)}><option>Breakdown</option><option>Flat tyre</option><option>Battery / won't start</option><option>Overheating</option><option>Accident / recovery</option><option>Need towing</option><option>Other</option></select>
-            <div className="field-row"><div><label className="field-label" htmlFor="vehicle">Vehicle (optional)</label><input id="vehicle" value={vehicle} onChange={e=>setVehicle(e.target.value)} placeholder="e.g. Toyota Corolla 2010"/></div><div><label className="field-label" htmlFor="phone">Phone number</label><input id="phone" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+234…" inputMode="tel"/></div></div>
+            {issue === "Other" && <input aria-label="Describe issue" placeholder="Describe what happened" value={description} onChange={e=>setDescription(e.target.value)}/>}
+            <label className="field-label" htmlFor="brand">Vehicle brand (optional)</label>
+            <select id="brand" value={brand} onChange={e=>{setBrand(e.target.value);setModel("");setOtherBrand("");setOtherModel("");}}><option value="">Select brand</option>{Object.keys(models).sort().map(v=><option key={v}>{v}</option>)}<option>Other</option></select>
+            {brand === "Other" && <input aria-label="Other brand" placeholder="Enter vehicle brand" value={otherBrand} onChange={e=>setOtherBrand(e.target.value)}/>}
+            {brand && brand !== "Other" && <><label className="field-label" htmlFor="model">Vehicle model</label><select id="model" value={model} onChange={e=>setModel(e.target.value)}><option value="">Select model</option>{(models[brand]||[]).map(v=><option key={v}>{v}</option>)}<option>Other</option></select></>}
+            {(model === "Other" || brand === "Other") && <input aria-label="Other model" placeholder="Enter vehicle model" value={otherModel} onChange={e=>setOtherModel(e.target.value)}/>}
+            <label className="field-label" htmlFor="year">Vehicle year (optional)</label><select id="year" value={year} onChange={e=>setYear(e.target.value)}><option value="">Select year / Not sure</option>{Array.from({length:new Date().getFullYear()+2-1980},(_,i)=>new Date().getFullYear()+1-i).map(v=><option key={v}>{v}</option>)}<option>Other</option></select>
+            {year === "Other" && <input aria-label="Other year" type="number" placeholder="Enter vehicle year" value={otherYear} onChange={e=>setOtherYear(e.target.value)}/>}
+            <label className="field-label" htmlFor="phone">Phone number</label><input id="phone" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+234…" inputMode="tel"/>
             {notice && <div className="notice" role="status">{notice}</div>}
             {sosState === "counting" ? <div className="countdown-wrap"><div className="countdown-number">{countdown}</div><div><b>Sending your SOS shortly</b><small>Cancel now if this was accidental.</small></div><button className="cancel-btn" onClick={cancelSOS}>Cancel</button></div> :
              sosState === "sent" ? <div className="sent-state"><CheckCircle2 size={22}/><span><b>Request recorded</b><small>Reference: {requestId} · Demo / pending dispatcher integration</small></span></div> :
