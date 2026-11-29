@@ -638,7 +638,9 @@ function App() {
   const [session, setSession] = useState(null);
   const [accountMode, setAccountMode] = useState("");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+const [fullName, setFullName] = useState("");
+const [customerPhone, setCustomerPhone] = useState("");
+const [password, setPassword] = useState("");
   const [accountNotice, setAccountNotice] = useState("");
   const [accountBusy, setAccountBusy] = useState(false);
   const actualBrand = brand === "Other" ? otherBrand.trim() : brand;
@@ -651,25 +653,77 @@ function App() {
     return () => subscription.unsubscribe();
   }, []);
   async function accountAction(e) {
-    e.preventDefault();
-    if (!supabase) { setAccountNotice("Account service unavailable."); return; }
-    setAccountBusy(true); setAccountNotice("");
-    try {
-      let result;
-      if (accountMode === "register" && session?.user?.is_anonymous) {
-        result = await supabase.auth.updateUser({email, password}, {emailRedirectTo: window.location.origin});
-      } else if (accountMode === "register") {
-        result = await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});
-      } else {
-        result = await supabase.auth.signInWithPassword({email,password});
-      }
-      if (result.error) throw result.error;
-      setPassword("");
-      setAccountNotice(accountMode === "register" ? "Check your email to confirm your account if required." : "Signed in successfully.");
-      setAccountMode("");
-    } catch (error) { setAccountNotice(error.message); }
-    finally { setAccountBusy(false); }
+  e.preventDefault();
+
+  if (!supabase) {
+    setAccountNotice("Account service unavailable.");
+    return;
   }
+
+  if (accountMode === "register" &&
+      (!fullName.trim() || !customerPhone.trim())) {
+    setAccountNotice("Please enter your full name and phone number.");
+    return;
+  }
+
+  setAccountBusy(true);
+  setAccountNotice("");
+
+  try {
+    let result;
+
+    const metadata = {
+      full_name: fullName.trim(),
+      phone: customerPhone.trim()
+    };
+
+    if (accountMode === "register" && session?.user?.is_anonymous) {
+      result = await supabase.auth.updateUser(
+        {
+          email: email.trim(),
+          password,
+          data: metadata
+        },
+        {
+          emailRedirectTo: window.location.origin
+        }
+      );
+    } else if (accountMode === "register") {
+      result = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          data: metadata,
+          emailRedirectTo: window.location.origin
+        }
+      });
+    } else {
+      result = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password
+      });
+    }
+
+    if (result.error) throw result.error;
+
+    setPassword("");
+    setFullName("");
+    setCustomerPhone("");
+
+    setAccountNotice(
+      accountMode === "register"
+        ? "Registration submitted. Check your email to confirm your account."
+        : "Signed in successfully."
+    );
+
+    setAccountMode("");
+
+  } catch (error) {
+    setAccountNotice(error.message);
+  } finally {
+    setAccountBusy(false);
+  }
+}
   const [phone, setPhone] = useState("");
   const [notice, setNotice] = useState("");
   const [requestId, setRequestId] = useState("");
@@ -830,7 +884,88 @@ function App() {
           <div style={{display:"flex",gap:12,flexWrap:"wrap",alignItems:"center"}}>
           {session && !session.user.is_anonymous ? <><span>Signed in: {session.user.email}</span><button className="btn btn-quiet" onClick={async()=>{const {error}=await supabase.auth.signOut();setAccountNotice(error?error.message:"Signed out.");}}>Log out</button></> : <><button className="btn btn-primary" onClick={()=>setAccountMode("register")}>Create account</button><button className="btn btn-quiet" onClick={()=>setAccountMode("login")}>Log in</button><a className="btn btn-quiet" href="#rescue" onClick={()=>setAccountMode("")}>Continue as guest</a></>}
           </div>
-          {accountMode && <form className="provider-form" style={{maxWidth:480,marginTop:16}} onSubmit={accountAction}><h3>{accountMode === "register" ? "Create customer account" : "Log in"}</h3><label className="field-label">Email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label className="field-label">Password<input type="password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="btn btn-primary" disabled={accountBusy}>{accountBusy ? "Please wait…" : accountMode === "register" ? "Register" : "Log in"}</button><button type="button" className="btn btn-quiet" onClick={()=>setAccountMode("")}>Cancel</button></form>}
+          {accountMode && (
+  <form
+    className="provider-form"
+    style={{maxWidth:480, marginTop:16}}
+    onSubmit={accountAction}
+  >
+    <h3>
+      {accountMode === "register"
+        ? "Create customer account"
+        : "Log in"}
+    </h3>
+
+    {accountMode === "register" && (
+      <>
+        <label className="field-label">
+          Full name
+          <input
+            type="text"
+            required
+            placeholder="Enter your full name"
+            value={fullName}
+            onChange={e => setFullName(e.target.value)}
+          />
+        </label>
+
+        <label className="field-label">
+          Phone number
+          <input
+            type="tel"
+            required
+            placeholder="+234..."
+            value={customerPhone}
+            onChange={e => setCustomerPhone(e.target.value)}
+          />
+        </label>
+      </>
+    )}
+
+    <label className="field-label">
+      Email address
+      <input
+        type="email"
+        required
+        placeholder="Enter your email"
+        value={email}
+        onChange={e => setEmail(e.target.value)}
+      />
+    </label>
+
+    <label className="field-label">
+      Password
+      <input
+        type="password"
+        minLength={8}
+        required
+        placeholder="Minimum 8 characters"
+        value={password}
+        onChange={e => setPassword(e.target.value)}
+      />
+    </label>
+
+    <button
+      className="btn btn-primary"
+      type="submit"
+      disabled={accountBusy}
+    >
+      {accountBusy
+        ? "Please wait..."
+        : accountMode === "register"
+        ? "Create account"
+        : "Log in"}
+    </button>
+
+    <button
+      type="button"
+      className="btn btn-quiet"
+      onClick={() => setAccountMode("")}
+    >
+      Cancel
+    </button>
+  </form>
+)}
           {accountNotice && <p role="status">{accountNotice}</p>}
         </section>
         <section className="hero">
