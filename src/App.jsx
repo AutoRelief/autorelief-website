@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useRef } from "react";
 import { createClient } from "@supabase/supabase-js";
 import L from "leaflet";
 import {
@@ -643,13 +643,58 @@ const [customerPhone, setCustomerPhone] = useState("");
 const [password, setPassword] = useState("");
   const [accountNotice, setAccountNotice] = useState("");
   const [accountBusy, setAccountBusy] = useState(false);
+  const [myRequests, setMyRequests] = useState([]);
+const [requestsLoading, setRequestsLoading] = useState(false);
+const [requestsError, setRequestsError] = useState("");
+const [showMyRequests, setShowMyRequests] = useState(false);
   const actualBrand = brand === "Other" ? otherBrand.trim() : brand;
   const actualModel = model === "Other" || brand === "Other" ? otherModel.trim() : model;
   const actualYear = year === "Other" ? otherYear : year;
   const vehicle = [actualBrand, actualModel, actualYear].filter(Boolean).join(" ");
+ const requestsVersion = React.useRef(0);
+
+async function loadMyRequests() {
+  if (!supabase || !session?.user?.id || session.user.is_anonymous) return;
+
+  const version = ++requestsVersion.current;
+  const userId = session.user.id;
+
+  setRequestsLoading(true);
+  setRequestsError("");
+  setMyRequests([]);
+
+  try {
+    const { data, error } = await supabase
+      .from("rescue_requests")
+      .select("id,user_id,service_type,vehicle_brand,vehicle_model,vehicle_year,status,created_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
+
+    if (version !== requestsVersion.current) return;
+
+    if (error) throw error;
+
+    setMyRequests(data || []);
+  } catch (error) {
+    if (version === requestsVersion.current) {
+      setRequestsError(error.message);
+    }
+  } finally {
+    if (version === requestsVersion.current) {
+      setRequestsLoading(false);
+    }
+  }
+}
   useEffect(() => {
     if (!supabase) return;
-    const {data: {subscription}} = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+    const {data: {subscription}} = supabase.auth.onAuthStateChange((_event, next) => {
+    requestsVersion.current += 1;
+  setSession(next);
+  setMyRequests([]);
+  setShowMyRequests(false);
+  setRequestsError("");
+  setRequestsLoading(false);
+});
     return () => subscription.unsubscribe();
   }, []);
   async function accountAction(e) {
@@ -882,8 +927,63 @@ const [password, setPassword] = useState("");
       <main>
         <section className="section" id="account" style={{paddingTop:24,paddingBottom:24}}>
           <div style={{display:"flex",gap:12,flexWrap:"wrap",alignItems:"center"}}>
-          {session && !session.user.is_anonymous ? <><span>Signed in: {session.user.email}</span><button className="btn btn-quiet" onClick={async()=>{const {error}=await supabase.auth.signOut();setAccountNotice(error?error.message:"Signed out.");}}>Log out</button></> : <><button className="btn btn-primary" onClick={()=>setAccountMode("register")}>Create account</button><button className="btn btn-quiet" onClick={()=>setAccountMode("login")}>Log in</button><a className="btn btn-quiet" href="#rescue" onClick={()=>setAccountMode("")}>Continue as guest</a></>}
+          {session && !session.user.is_anonymous ? <><span>Signed in: {session.user.email}</span><button className="btn btn-quiet" onClick={async()=>{const {error}=await supabase.auth.signOut();setAccountNotice(error?error.message:"Signed out.");}}>Log out</button>
+         <button
+  type="button"
+  className="btn btn-primary"
+  onClick={() => {
+    setShowMyRequests(true);
+    loadMyRequests();
+  }}
+>
+  My Requests
+</button> </> : <><button className="btn btn-primary" onClick={()=>setAccountMode("register")}>Create account</button><button className="btn btn-quiet" onClick={()=>setAccountMode("login")}>Log in</button><a className="btn btn-quiet" href="#rescue" onClick={()=>setAccountMode("")}>Continue as guest</a></>}
           </div>
+          {session && !session.user.is_anonymous && showMyRequests && (
+  <div className="provider-form" style={{marginTop:20}}>
+    <h3>My Rescue Requests</h3>
+    <p>View and track your roadside assistance requests.</p>
+
+    <button
+      type="button"
+      className="btn btn-quiet"
+      onClick={() => setShowMyRequests(false)}
+    >
+      Close
+    </button>
+
+    {requestsLoading && <p>Loading your requests...</p>}
+
+    {requestsError && <p>{requestsError}</p>}
+
+    {!requestsLoading && !requestsError && myRequests.length === 0 && (
+      <p>You have no rescue requests yet.</p>
+    )}
+
+    {myRequests.map((request) => (
+      <div
+        key={request.id}
+        style={{
+          padding:16,
+          marginTop:12,
+          border:"1px solid #ddd",
+          borderRadius:12
+        }}
+      >
+        <h4>{request.service_type}</h4>
+        <p>
+          Vehicle: {request.vehicle_brand}{" "}
+          {request.vehicle_model}{" "}
+          {request.vehicle_year}
+        </p>
+        <p>Status: {request.status || "Pending"}</p>
+        <p>
+          Date: {new Date(request.created_at).toLocaleString()}
+        </p>
+      </div>
+    ))}
+  </div>
+)}
           {accountMode && (
   <form
     className="provider-form"
