@@ -684,7 +684,7 @@ const [adminError, setAdminError] = useState("");
     if (error) {
       setAdminError(error.message);
     } else {
-      setAdminRequests(data || []);
+    setAdminRequests((data || []).filter(r => !r.archived_at));
     }
 
     setAdminLoading(false);
@@ -1137,6 +1137,70 @@ async function loadMyRequests() {
     <option value="cancelled">Cancelled</option>
   </select>
 </label>
+        {["cancelled", "completed"].includes(request.status) && (
+  <div style={{display:"flex", gap:10, marginTop:12}}>
+    <button
+      type="button"
+      className="btn btn-quiet"
+      onClick={async () => {
+        if (!window.confirm("Archive this request?")) return;
+
+        const { data, error } = await supabase
+          .from("rescue_requests")
+          .update({ archived_at: new Date().toISOString() })
+          .eq("id", request.id)
+          .in("status", ["cancelled", "completed"])
+          .select("id")
+          .single();
+
+        if (error || !data) {
+          alert(error?.message || "Archive failed");
+          return;
+        }
+
+        setAdminRequests(prev =>
+          prev.filter(r => r.id !== request.id)
+        );
+      }}
+    >
+      Archive Request
+    </button>
+
+    <button
+      type="button"
+      style={{
+        background:"#b91c1c",
+        color:"white",
+        padding:"10px 15px",
+        border:"none",
+        borderRadius:8,
+        cursor:"pointer"
+      }}
+      onClick={async () => {
+        if (!window.confirm("Permanently delete this request? This cannot be undone.")) return;
+
+        const { data, error } = await supabase
+          .from("rescue_requests")
+          .delete()
+          .eq("id", request.id)
+          .in("status", ["cancelled", "completed"])
+          .select("id")
+          .single();
+
+        if (error || !data) {
+          alert(error?.message || "Delete failed");
+          return;
+        }
+
+        setAdminRequests(prev =>
+          prev.filter(r => r.id !== request.id)
+        );
+      }}
+    >
+      Delete Request
+    </button>
+  </div>
+)}
         <p>
           Date: {new Date(request.created_at).toLocaleString()}
         </p>
