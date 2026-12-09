@@ -620,6 +620,62 @@ const models = {
     "XC90"
   ]
 };
+
+  function MechanicFinder() {
+  const [mechanics, setMechanics] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function loadMechanics() {
+      if (!supabase) {
+        setError("Service temporarily unavailable.");
+        setLoading(false);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .rpc("get_map_providers");
+
+      if (error) {
+        setError("Unable to load mechanics.");
+      } else {
+        setMechanics(
+          (data || []).filter(
+            p => p.provider_type === "Mechanic"
+          )
+        );
+      }
+
+      setLoading(false);
+    }
+
+    loadMechanics();
+  }, []);
+
+  return (
+    <div className="service-grid">
+      {loading && <p>Finding mechanics...</p>}
+      {error && <p>{error}</p>}
+
+      {!loading && !error && mechanics.length === 0 && (
+        <p>No mechanics currently available.</p>
+      )}
+
+      {mechanics.map(mechanic => (
+        <div className="service-card" key={mechanic.id}>
+          <Wrench size={24} />
+          <h3>{mechanic.business_name}</h3>
+          <p>Verified mechanic</p>
+          <p>Available for assistance</p>
+          <a className="btn btn-primary" href="#rescue">
+            Request assistance
+          </a>
+        </div>
+      ))}
+    </div>
+  );
+}
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [location, setLocation] = useState(null);
@@ -1531,7 +1587,22 @@ L.circleMarker([lat, lng], {
         <section className="provider-section" id="providers"><div className="provider-copy"><div className="eyebrow light-eyebrow">FOR THE PEOPLE WHO KEEP LAGOS MOVING</div><h2>Are you a mechanic,<br/>tow operator or parts<br/><em>specialist?</em></h2><p>Join the AutoRelief provider network. Register your craft, service area and availability so drivers can find the right help.</p><a className="btn btn-light" href="#provider-form">Become a provider <ArrowRight size={17}/></a></div>
           <form className="provider-form" id="provider-form" onSubmit={submitProvider}><div className="form-title"><span className="service-icon"><UserRound/></span><div><h3>Provider interest form</h3><small>Start your registration</small></div></div><label className="field-label">Your name<input required placeholder="Full name"/></label><label className="field-label">Phone number<input required inputMode="tel" placeholder="+234…"/></label><label className="field-label">Your craft<select><option>Mechanic</option><option>Auto electrician</option><option>Tyre specialist</option><option>Towing / recovery</option><option>Spare parts dealer</option><option>Panel beater</option><option>Other</option></select></label><label className="field-label">Area you serve<input placeholder="e.g. Gbagada, Lagos"/></label><button className="btn btn-primary full-btn" type="submit">Submit interest <ArrowRight size={17}/></button><small className="form-foot">Identity and credential checks must be completed before activation.</small></form>
         </section>
+<section className="section" id="mechanics">
+  <div className="section-head">
+    <div>
+      <div className="eyebrow dark-eyebrow">
+        VERIFIED MECHANICS
+      </div>
+      <h2>Find a mechanic near you.</h2>
+      <p>
+        Discover available mechanics and request
+        professional assistance for your vehicle.
+      </p>
+    </div>
+  </div>
 
+  <MechanicFinder />
+</section>
         <section className="section parts-section" id="parts"><div className="parts-card"><div><div className="eyebrow dark-eyebrow">THE PART YOU CAN'T FIND?</div><h2>Let’s track it <em>down.</em></h2><p>Tell us the vehicle, part name and location. AutoRelief is designed to help source hard-to-find spare parts from trusted sellers.</p><a className="btn btn-primary" href="mailto:hello@autorelief.ng?subject=Spare%20part%20request">Request a part <ArrowRight size={17}/></a></div><div className="parts-visual"><div className="parts-ring"></div><PackageSearch size={105} strokeWidth={1}/><span className="parts-chip">PART FINDER</span></div></div></section>
 
         <section className="section safety-section" id="safety"><div className="section-head"><div><div className="eyebrow dark-eyebrow">BUILT AROUND TRUST</div><h2>Safety is not<br/><em>an add-on.</em></h2></div><p>AutoRelief is being designed with privacy, accountability and responsible dispatch at its core.</p></div><div className="safety-grid"><div><ShieldCheck/><h3>Verified providers</h3><p>Mechanic identity and credentials should be reviewed before provider activation, with OCR-assisted document capture and human approval.</p></div><div><MapPin/><h3>Location privacy</h3><p>Use precise location only for an active request. The live backend should automatically expire location records after the session.</p></div><div><Zap/><h3>Abuse protection</h3><p>Rate-limit SOS requests, detect duplicate accounts and flag unusual payment patterns for review.</p></div><div><WifiOff/><h3>Low-connectivity fallback</h3><p>Keep the core page lightweight and offer a prefilled SMS containing the request and GPS coordinates when data is unavailable.</p></div></div></section>
