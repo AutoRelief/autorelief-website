@@ -988,7 +988,7 @@ L.circleMarker([lat, lng], {
 })
   .addTo(map)
   .bindPopup(popup);
-        .bindPopup(popup);
+   
     });
   }
 
