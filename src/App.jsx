@@ -636,6 +636,66 @@ function App() {
   const [otherYear, setOtherYear] = useState("");
   const [description, setDescription] = useState("");
   const [session, setSession] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+const [showAdminDashboard, setShowAdminDashboard] = useState(false);
+const [adminRequests, setAdminRequests] = useState([]);
+const [adminLoading, setAdminLoading] = useState(false);
+const [adminError, setAdminError] = useState("");
+
+  useEffect(() => {
+  let active = true;
+
+  setIsAdmin(false);
+  setShowAdminDashboard(false);
+  setAdminRequests([]);
+  setAdminError("");
+  setAdminLoading(false);
+
+  if (supabase && session?.user?.id) {
+    supabase.rpc("is_admin").then(({ data, error }) => {
+      if (active) {
+        setIsAdmin(!error && data === true);
+      }
+    });
+  }
+
+  return () => {
+    active = false;
+  };
+}, [session?.user?.id]);
+
+  useEffect(() => {
+  if (!supabase || !isAdmin || !showAdminDashboard) return;
+
+  let active = true;
+
+  setAdminLoading(true);
+  setAdminError("");
+  setAdminRequests([]);
+
+  async function loadAdminRequests() {
+    const { data, error } = await supabase
+      .from("rescue_requests")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (!active) return;
+
+    if (error) {
+      setAdminError(error.message);
+    } else {
+      setAdminRequests(data || []);
+    }
+
+    setAdminLoading(false);
+  }
+
+  loadAdminRequests();
+
+  return () => {
+    active = false;
+  };
+}, [isAdmin, showAdminDashboard, session?.user?.id]);
   const [accountMode, setAccountMode] = useState("");
   const [email, setEmail] = useState("");
 const [fullName, setFullName] = useState("");
@@ -937,7 +997,18 @@ async function loadMyRequests() {
   }}
 >
   My Requests
-</button> </> : <><button className="btn btn-primary" onClick={()=>setAccountMode("register")}>Create account</button><button className="btn btn-quiet" onClick={()=>setAccountMode("login")}>Log in</button><a className="btn btn-quiet" href="#rescue" onClick={()=>setAccountMode("")}>Continue as guest</a></>}
+</button>{isAdmin && (
+  <button
+    type="button"
+    className="btn btn-primary"
+    onClick={() => {
+      setShowMyRequests(false);
+      setShowAdminDashboard(true);
+    }}
+  >
+    Admin Dashboard
+  </button>
+)} </> : <><button className="btn btn-primary" onClick={()=>setAccountMode("register")}>Create account</button><button className="btn btn-quiet" onClick={()=>setAccountMode("login")}>Log in</button><a className="btn btn-quiet" href="#rescue" onClick={()=>setAccountMode("")}>Continue as guest</a></>}
           </div>
           {session && !session.user.is_anonymous && showMyRequests && (
   <div className="provider-form" style={{marginTop:20}}>
@@ -985,7 +1056,54 @@ async function loadMyRequests() {
   </div>
 )}
           {accountMode && (
-  <form
+      {session && isAdmin && showAdminDashboard && (
+  <div className="provider-form" style={{marginTop:20}}>
+    <h3>AutoRelief Admin Dashboard</h3>
+    <p>View and monitor all rescue requests.</p>
+
+    <button
+      type="button"
+      className="btn btn-quiet"
+      onClick={() => setShowAdminDashboard(false)}
+    >
+      Close Dashboard
+    </button>
+
+    {adminLoading && <p>Loading rescue requests...</p>}
+
+    {adminError && <p>{adminError}</p>}
+
+    {!adminLoading && !adminError && (
+      <h4>Total Rescue Requests: {adminRequests.length}</h4>
+    )}
+
+    {adminRequests.map((request) => (
+      <div
+        key={request.id}
+        style={{
+          border:"1px solid #ddd",
+          padding:15,
+          marginTop:12,
+          borderRadius:10
+        }}
+      >
+        <h4>{request.service_type}</h4>
+        <p>Reference: {request.id}</p>
+        <p>
+          Vehicle: {request.vehicle_brand}{" "}
+          {request.vehicle_model}{" "}
+          {request.vehicle_year}
+        </p>
+        <p>Status: {request.status || "Pending"}</p>
+        <p>
+          Date: {new Date(request.created_at).toLocaleString()}
+        </p>
+      </div>
+    ))}
+  </div>
+)}
+ {accountMode && (
+          <form
     className="provider-form"
     style={{maxWidth:480, marginTop:16}}
     onSubmit={accountAction}
