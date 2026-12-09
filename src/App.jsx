@@ -1192,7 +1192,7 @@ L.circleMarker([lat, lng], {
       </header>
 
       <main>
-        <section className="section" id="account" style={{paddingTop:24,paddingBottom:24}}>
+        <section className="section" id="account" style={{paddingTop:16,paddingBottom:16,background:"#111111",color:"#f5f1e8",borderBottom:"1px solid #d4af3730"}}>
           <div style={{display:"flex",gap:12,flexWrap:"wrap",alignItems:"center"}}>
           {session && !session.user.is_anonymous ? <><span>Signed in: {session.user.email}</span><button className="btn btn-quiet" onClick={async()=>{const {error}=await supabase.auth.signOut();setAccountNotice(error?error.message:"Signed out.");}}>Log out</button>
          <button
