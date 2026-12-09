@@ -935,7 +935,7 @@ const services = [
     title: "Find Spare Parts",
     desc: "Find trusted spare parts suppliers, request quotations and arrange delivery.",
     tag: "Trusted suppliers",
-    href: "#rescue",
+   href: "#parts",
     type: "Spare Parts"
   }
 ];
