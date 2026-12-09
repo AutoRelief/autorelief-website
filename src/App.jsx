@@ -1095,6 +1095,48 @@ async function loadMyRequests() {
           {request.vehicle_year}
         </p>
         <p>Status: {request.status || "Pending"}</p>
+        <label className="field-label">
+  Update request status
+  <select
+    value={request.status || "pending"}
+    onChange={async (e) => {
+      const newStatus = e.target.value;
+
+      if (
+        newStatus === "cancelled" &&
+        !window.confirm("Cancel this rescue request?")
+      ) return;
+
+      const { data, error } = await supabase
+        .from("rescue_requests")
+        .update({ status: newStatus })
+        .eq("id", request.id)
+        .select("id, status")
+        .single();
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+
+      setAdminRequests((prev) =>
+        prev.map((r) =>
+          r.id === request.id
+            ? { ...r, status: data.status }
+            : r
+        )
+      );
+    }}
+  >
+    <option value="pending">Pending</option>
+    <option value="confirmed">Confirmed</option>
+    <option value="assigned">Mechanic assigned</option>
+    <option value="en_route">On the way</option>
+    <option value="arrived">Arrived</option>
+    <option value="completed">Completed</option>
+    <option value="cancelled">Cancelled</option>
+  </select>
+</label>
         <p>
           Date: {new Date(request.created_at).toLocaleString()}
         </p>
