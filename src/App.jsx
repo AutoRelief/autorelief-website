@@ -757,6 +757,36 @@ async function loadMyRequests() {
 });
     return () => subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+  if (!supabase || !session?.user?.id ||
+      session.user.is_anonymous || !showMyRequests) return;
+
+  const channel = supabase
+    .channel(`customer-requests-${session.user.id}`)
+    .on(
+      "postgres_changes",
+      {
+        event: "UPDATE",
+        schema: "public",
+        table: "rescue_requests",
+        filter: `user_id=eq.${session.user.id}`
+      },
+      () => {
+        loadMyRequests();
+      }
+    )
+    .subscribe((status) => {
+      if (status === "SUBSCRIBED") {
+        loadMyRequests();
+      }
+    });
+
+  return () => {
+    requestsVersion.current += 1;
+    supabase.removeChannel(channel);
+  };
+}, [session?.user?.id, showMyRequests]);
   async function accountAction(e) {
   e.preventDefault();
 
@@ -1047,7 +1077,61 @@ async function loadMyRequests() {
           {request.vehicle_model}{" "}
           {request.vehicle_year}
         </p>
-        <p>Status: {request.status || "Pending"}</p>
+        <div style={{
+  background: "#faf8f2",
+  padding: 16,
+  borderRadius: 12,
+  marginTop: 15
+}}>
+  <h4>Track your rescue</h4>
+
+  {request.status === "cancelled" ? (
+    <p style={{color: "#dc2626", fontWeight: "bold"}}>
+      Request cancelled
+    </p>
+  ) : (
+    [
+      ["pending", "Request received"],
+      ["confirmed", "Request confirmed"],
+      ["assigned", "Service provider assigned"],
+["en_route", "Provider on the way"],
+["arrived", "Provider arrived"],
+      ["completed", "Service completed"]
+    ].map(([value, label], index, steps) => {
+      const current = steps.findIndex(
+        step => step[0] === (request.status || "pending")
+      );
+
+      return (
+        <div key={value} style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
+          padding: "10px 0",
+          opacity: index <= current ? 1 : 0.45
+        }}>
+          <span style={{
+            background: index <= current ? "#c9a227" : "#ddd",
+            color: "#fff",
+            borderRadius: "50%",
+            width: 28,
+            height: 28,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center"
+          }}>
+            {index < current ? "✓" : index + 1}
+          </span>
+          <span style={{
+            fontWeight: index === current ? "bold" : "normal"
+          }}>
+            {label}
+          </span>
+        </div>
+      );
+    })
+  )}
+</div>
         <p>
           Date: {new Date(request.created_at).toLocaleString()}
         </p>
