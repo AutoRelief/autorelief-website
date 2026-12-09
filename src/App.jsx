@@ -763,6 +763,17 @@ const [password, setPassword] = useState("");
 const [requestsLoading, setRequestsLoading] = useState(false);
 const [requestsError, setRequestsError] = useState("");
 const [showMyRequests, setShowMyRequests] = useState(false);
+  const [showPartsForm, setShowPartsForm] = useState(false);
+const [partBrand, setPartBrand] = useState("");
+const [partModel, setPartModel] = useState("");
+const [partYear, setPartYear] = useState("");
+const [partName, setPartName] = useState("");
+const [partDescription, setPartDescription] = useState("");
+const [partLocation, setPartLocation] = useState("");
+const [partPhone, setPartPhone] = useState("");
+const [partPhoto, setPartPhoto] = useState(null);
+const [partBusy, setPartBusy] = useState(false);
+const [partNotice, setPartNotice] = useState("");
   const actualBrand = brand === "Other" ? otherBrand.trim() : brand;
   const actualModel = model === "Other" || brand === "Other" ? otherModel.trim() : model;
   const actualYear = year === "Other" ? otherYear : year;
@@ -1177,7 +1188,81 @@ L.circleMarker([lat, lng], {
     e.preventDefault();
     setNotice("Provider registration is a prototype form. Connect Supabase and add identity verification before accepting applications.");
   };
+const submitPartRequest = async (e) => {
+  e.preventDefault();
+  if (partBusy) return;
 
+  setPartBusy(true);
+  setPartNotice("");
+
+  try {
+    let { data: { session: currentSession } } =
+      await supabase.auth.getSession();
+
+    if (!currentSession) {
+      const { data, error } =
+        await supabase.auth.signInAnonymously();
+
+      if (error) throw error;
+      currentSession = data.session;
+    }
+
+    const userId = currentSession.user.id;
+    let photoPath = null;
+
+    if (partPhoto) {
+      if (partPhoto.size > 5 * 1024 * 1024) {
+        throw new Error("Photo must be below 5 MB.");
+      }
+
+      if (!partPhoto.type.startsWith("image/")) {
+        throw new Error("Please select an image.");
+      }
+
+      photoPath = `${userId}/${crypto.randomUUID()}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("spare-parts-photos")
+        .upload(photoPath, partPhoto);
+
+      if (uploadError) throw uploadError;
+    }
+
+    const { error } = await supabase
+      .from("spare_parts_requests")
+      .insert({
+        user_id: userId,
+        vehicle_make: partBrand,
+        vehicle_model: partModel,
+        vehicle_year: partYear,
+        part_name: partName,
+        description: partDescription,
+        delivery_location: partLocation,
+        phone_number: partPhone,
+        photo_path: photoPath
+      });
+
+    if (error) throw error;
+
+    setPartNotice(
+      "Request submitted successfully! AutoRelief will contact you with an update."
+    );
+
+    setPartBrand("");
+    setPartModel("");
+    setPartYear("");
+    setPartName("");
+    setPartDescription("");
+    setPartLocation("");
+    setPartPhone("");
+    setPartPhoto(null);
+
+  } catch (error) {
+    setPartNotice(error.message || "Unable to submit request.");
+  } finally {
+    setPartBusy(false);
+  }
+};
   return (
     <div className="min-h-screen bg-cream text-ink">
       <header className="topbar">
@@ -1614,7 +1699,106 @@ L.circleMarker([lat, lng], {
           <form className="provider-form" id="provider-form" onSubmit={submitProvider}><div className="form-title"><span className="service-icon"><UserRound/></span><div><h3>Provider interest form</h3><small>Start your registration</small></div></div><label className="field-label">Your name<input required placeholder="Full name"/></label><label className="field-label">Phone number<input required inputMode="tel" placeholder="+234…"/></label><label className="field-label">Your craft<select><option>Mechanic</option><option>Auto electrician</option><option>Tyre specialist</option><option>Towing / recovery</option><option>Spare parts dealer</option><option>Panel beater</option><option>Other</option></select></label><label className="field-label">Area you serve<input placeholder="e.g. Gbagada, Lagos"/></label><button className="btn btn-primary full-btn" type="submit">Submit interest <ArrowRight size={17}/></button><small className="form-foot">Identity and credential checks must be completed before activation.</small></form>
         </section>
 
-        <section className="section parts-section" id="parts"><div className="parts-card"><div><div className="eyebrow dark-eyebrow">THE PART YOU CAN'T FIND?</div><h2>Let’s track it <em>down.</em></h2><p>Tell us the vehicle, part name and location. AutoRelief is designed to help source hard-to-find spare parts from trusted sellers.</p><a className="btn btn-primary" href="mailto:hello@autorelief.ng?subject=Spare%20part%20request">Request a part <ArrowRight size={17}/></a></div><div className="parts-visual"><div className="parts-ring"></div><PackageSearch size={105} strokeWidth={1}/><span className="parts-chip">PART FINDER</span></div></div></section>
+        <section className="section parts-section" id="parts"><div className="parts-card"><div><div className="eyebrow dark-eyebrow">THE PART YOU CAN'T FIND?</div><h2>Let’s track it <em>down.</em></h2><p>Tell us the vehicle, part name and location. AutoRelief is designed to help source hard-to-find spare parts from trusted sellers.</p><button
+  type="button"
+  className="btn btn-primary"
+  onClick={() => setShowPartsForm(!showPartsForm)}
+>
+  {showPartsForm ? "Close form" : "Request a part"}
+  <ArrowRight size={17}/>
+</button></div><div className="parts-visual"><div className="parts-ring"></div><PackageSearch size={105} strokeWidth={1}/><span className="parts-chip">PART FINDER</span></div></div></section>
+       {showPartsForm && (
+  <section className="section">
+    <form
+      className="provider-form"
+    onSubmit={submitPartRequest}
+    >
+      <h2>Request a Spare Part</h2>
+      <p>Tell us what you need. We'll track it down.</p>
+
+      <label>Vehicle Make</label>
+      <input
+        value={partBrand}
+        onChange={(e) => setPartBrand(e.target.value)}
+        placeholder="e.g. Toyota"
+        required
+      />
+
+      <label>Vehicle Model</label>
+      <input
+        value={partModel}
+        onChange={(e) => setPartModel(e.target.value)}
+        placeholder="e.g. Camry"
+        required
+      />
+
+      <label>Year of Manufacture</label>
+      <select
+        value={partYear}
+        onChange={(e) => setPartYear(e.target.value)}
+        required
+      >
+        <option value="">Select year</option>
+        {Array.from({length: 47}, (_, i) => 2026 - i).map(y => (
+          <option key={y} value={y}>{y}</option>
+        ))}
+      </select>
+
+      <label>Spare Part Needed</label>
+      <input
+        value={partName}
+        onChange={(e) => setPartName(e.target.value)}
+        placeholder="e.g. Front brake pads"
+        required
+      />
+
+      <label>Additional Description</label>
+      <textarea
+        value={partDescription}
+        onChange={(e) => setPartDescription(e.target.value)}
+        placeholder="Tell us more about the part"
+      />
+
+      <label>Upload Part Photo (Optional)</label>
+      <input
+        type="file"
+        accept="image/*"
+        onChange={(e) => setPartPhoto(e.target.files[0] || null)}
+      />
+
+      <label>Delivery Location</label>
+      <input
+        value={partLocation}
+        onChange={(e) => setPartLocation(e.target.value)}
+        placeholder="Enter your location"
+        required
+      />
+
+      <label>Phone Number</label>
+      <input
+        type="tel"
+        value={partPhone}
+        onChange={(e) => setPartPhone(e.target.value)}
+        placeholder="+234"
+        required
+      />
+
+     <button
+  type="submit"
+  className="btn btn-primary"
+  disabled={partBusy}
+>
+  {partBusy ? "Submitting request..." : "Submit Part Request"}
+</button>
+
+{partNotice && (
+  <p role="status" style={{ marginTop: 12 }}>
+    {partNotice}
+  </p>
+)}
+    </form>
+  </section>
+)} 
 
         <section className="section safety-section" id="safety"><div className="section-head"><div><div className="eyebrow dark-eyebrow">BUILT AROUND TRUST</div><h2>Safety is not<br/><em>an add-on.</em></h2></div><p>AutoRelief is being designed with privacy, accountability and responsible dispatch at its core.</p></div><div className="safety-grid"><div><ShieldCheck/><h3>Verified providers</h3><p>Mechanic identity and credentials should be reviewed before provider activation, with OCR-assisted document capture and human approval.</p></div><div><MapPin/><h3>Location privacy</h3><p>Use precise location only for an active request. The live backend should automatically expire location records after the session.</p></div><div><Zap/><h3>Abuse protection</h3><p>Rate-limit SOS requests, detect duplicate accounts and flag unusual payment patterns for review.</p></div><div><WifiOff/><h3>Low-connectivity fallback</h3><p>Keep the core page lightweight and offer a prefilled SMS containing the request and GPS coordinates when data is unavailable.</p></div></div></section>
 
