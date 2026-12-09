@@ -1055,8 +1055,8 @@ async function loadMyRequests() {
     ))}
   </div>
 )}
-          {accountMode && (
-      {session && isAdmin && showAdminDashboard && (
+{accountMode && (
+{session && isAdmin && showAdminDashboard && (
   <div className="provider-form" style={{marginTop:20}}>
     <h3>AutoRelief Admin Dashboard</h3>
     <p>View and monitor all rescue requests.</p>
