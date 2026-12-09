@@ -894,17 +894,112 @@ async function loadMyRequests() {
     );
   };
 
-  useEffect(() => {
-    if (!location || !document.getElementById("map")) return;
-    const map = L.map("map", { zoomControl: false, scrollWheelZoom: false }).setView([location.lat, location.lng], 14);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    }).addTo(map);
-    L.control.zoom({ position: "bottomright" }).addTo(map);
-    L.marker([location.lat, location.lng]).addTo(map).bindPopup("Your shared location").openPopup();
-    setMapReady(true);
-    return () => map.remove();
-  }, [location]);
+ useEffect(() => {
+  if (!location || !document.getElementById("map")) return;
+
+  const map = L.map("map", {
+    zoomControl: false,
+    scrollWheelZoom: false
+  }).setView([location.lat, location.lng], 13);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  L.control.zoom({
+    position: "bottomright"
+  }).addTo(map);
+
+  L.marker([location.lat, location.lng])
+    .addTo(map)
+    .bindPopup("Your shared location")
+    .openPopup();
+
+  let active = true;
+
+  async function loadProviders() {
+    if (!supabase || !session?.user?.id) return;
+
+    const { data, error } = await supabase
+      .rpc("get_map_providers");
+
+    if (!active) return;
+
+    if (error) {
+      console.error("Provider map error:", error);
+      return;
+    }
+
+    (data || []).forEach((provider) => {
+      const lat = Number(provider.latitude);
+      const lng = Number(provider.longitude);
+
+      if (
+        provider.latitude == null ||
+        provider.longitude == null ||
+        !Number.isFinite(lat) ||
+        !Number.isFinite(lng) ||
+        Math.abs(lat) > 90 ||
+        Math.abs(lng) > 180
+      ) return;
+
+      const popup = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = provider.business_name || "Service provider";
+
+      const type = document.createElement("p");
+      type.textContent = provider.provider_type || "AutoRelief provider";
+
+      popup.append(name, type);
+
+    const category = String(
+  provider.provider_type || ""
+).toLowerCase();
+
+let markerColor = "#64748b";
+
+if (category.includes("tow")) {
+  markerColor = "#dc2626";
+} else if (
+  category.includes("vulcan") ||
+  category.includes("tyre") ||
+  category.includes("tire")
+) {
+  markerColor = "#9333ea";
+} else if (
+  category.includes("part")
+) {
+  markerColor = "#d4af37";
+} else if (
+  category.includes("electric")
+) {
+  markerColor = "#ea580c";
+} else if (
+  category.includes("mechanic")
+) {
+  markerColor = "#16a34a";
+}
+
+L.circleMarker([lat, lng], {
+  radius: 9,
+  color: markerColor,
+  fillColor: markerColor,
+  fillOpacity: 0.9
+})
+  .addTo(map)
+  .bindPopup(popup);
+        .bindPopup(popup);
+    });
+  }
+
+  loadProviders();
+  setMapReady(true);
+
+  return () => {
+    active = false;
+    map.remove();
+  };
+}, [location, session?.user?.id]);
 
   useEffect(() => {
     if (sosState !== "counting") return;
