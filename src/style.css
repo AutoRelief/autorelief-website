@@ -263,16 +263,26 @@ button, input, select {
 }
 
 .service-grid {
-  gap: 19px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  width: 100%;
 }
 
 .service-card {
   background: var(--ar-white);
   border: 1px solid #e3dac8;
-  border-radius: 4px;
-  padding: 28px 24px;
-  min-height: 270px;
+  border-radius: 16px;
+  padding: 36px;
+  min-height: 340px;
   transition: .25s ease;
+  box-shadow: 0 8px 30px rgba(0,0,0,.06);
+}
+
+@media (max-width: 768px) {
+  .service-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .service-card:hover {
