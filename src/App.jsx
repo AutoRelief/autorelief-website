@@ -1752,19 +1752,53 @@ const submitPartRequest = async (e) => {
         required
       />
 
-      <label>Additional Description</label>
-      <textarea
-        value={partDescription}
-        onChange={(e) => setPartDescription(e.target.value)}
-        placeholder="Tell us more about the part"
-      />
+      <label>Additional Description (Optional)</label>
+<textarea
+  value={partDescription}
+  onChange={(e) => setPartDescription(e.target.value)}
+  placeholder="Tell us more about the part"
+  rows={4}
+  style={{
+    display: "block",
+    width: "100%",
+    padding: "14px",
+    border: "1px solid #ddd",
+    borderRadius: "8px",
+    marginBottom: "18px",
+    resize: "vertical",
+    boxSizing: "border-box"
+  }}
+/>
 
-      <label>Upload Part Photo (Optional)</label>
-      <input
-        type="file"
-        accept="image/*"
-        onChange={(e) => setPartPhoto(e.target.files[0] || null)}
-      />
+<label style={{ display: "block" }}>
+  Upload Part Photo (Optional)
+</label>
+<input
+  type="file"
+  accept="image/*"
+  onChange={(e) => setPartPhoto(e.target.files[0] || null)}
+/>
+
+{partPhoto && (
+  <div style={{ margin: "12px 0 20px" }}>
+    <img
+      src={URL.createObjectURL(partPhoto)}
+      alt="Selected spare part"
+      onLoad={(e) => URL.revokeObjectURL(e.currentTarget.src)}
+      style={{
+        display: "block",
+        width: "180px",
+        height: "180px",
+        objectFit: "contain",
+        borderRadius: "12px",
+        border: "1px solid #ddd"
+      }}
+    />
+    <p style={{ fontSize: "13px", marginTop: "8px" }}>
+      Selected photo: {partPhoto.name}
+    </p>
+  </div>
+)}
 
       <label>Delivery Location</label>
       <input
