@@ -1,6 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import App from "./App.jsx";
+import App from "./AutoReliefPaymentsTest.jsx";
 import "./style.css";
 import "leaflet/dist/leaflet.css";
 
