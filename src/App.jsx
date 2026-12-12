@@ -697,7 +697,9 @@ const [showAdminDashboard, setShowAdminDashboard] = useState(false);
 const [adminRequests, setAdminRequests] = useState([]);
 const [adminLoading, setAdminLoading] = useState(false);
 const [adminError, setAdminError] = useState("");
-
+const [adminPartRequests, setAdminPartRequests] = useState([]);
+const [adminPartLoading, setAdminPartLoading] = useState(false);
+const [adminPartError, setAdminPartError] = useState("");
   useEffect(() => {
   let active = true;
 
@@ -706,7 +708,9 @@ const [adminError, setAdminError] = useState("");
   setAdminRequests([]);
   setAdminError("");
   setAdminLoading(false);
-
+setAdminPartRequests([]);
+setAdminPartLoading(false);
+setAdminPartError("");
   if (supabase && session?.user?.id) {
     supabase.rpc("is_admin").then(({ data, error }) => {
       if (active) {
@@ -747,6 +751,28 @@ const [adminError, setAdminError] = useState("");
   }
 
   loadAdminRequests();
+    setAdminPartLoading(true);
+setAdminPartError("");
+setAdminPartRequests([]);
+
+async function loadAdminPartRequests() {
+  const { data, error } = await supabase
+    .from("spare_parts_requests")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (!active) return;
+
+  if (error) {
+    setAdminPartError(error.message);
+  } else {
+    setAdminPartRequests(data || []);
+  }
+
+  setAdminPartLoading(false);
+}
+
+loadAdminPartRequests();
 
   return () => {
     active = false;
@@ -1405,7 +1431,7 @@ const submitPartRequest = async (e) => {
 {session && isAdmin && showAdminDashboard && (
   <div className="provider-form" style={{marginTop:20}}>
     <h3>AutoRelief Admin Dashboard</h3>
-    <p>View and monitor all rescue requests.</p>
+    <p>View and manage all roadside rescue and spare parts requests.</p>
 
     <button
       type="button"
@@ -1552,6 +1578,65 @@ const submitPartRequest = async (e) => {
         </p>
       </div>
     ))}
+    <hr style={{ margin: "25px 0" }} />
+
+<h3>Spare Parts Requests</h3>
+
+{adminPartLoading && <p>Loading spare parts requests...</p>}
+
+{adminPartError && <p>{adminPartError}</p>}
+
+{!adminPartLoading && !adminPartError && (
+  <h4>Total Spare Parts Requests: {adminPartRequests.length}</h4>
+)}
+
+{adminPartRequests.map((request) => (
+  <div
+    key={request.id}
+    style={{
+      border: "1px solid #ddd",
+      padding: 15,
+      marginTop: 12,
+      borderRadius: 10
+    }}
+  >
+    <h4>Spare Part Request</h4>
+    <p>Vehicle: {request.vehicle_make} {request.vehicle_model} {request.vehicle_year}</p>
+
+<p>Spare Part: {request.part_name}</p>
+
+<p>Description: {request.description || "Not provided"}</p>
+
+<p>Phone Number: {request.phone_number}</p>
+
+<p>Delivery Location: {request.delivery_location}</p>
+
+<p>Quoted Price: {request.quoted_price != null ? `₦${request.quoted_price}` : "Not yet quoted"}</p>
+    {request.photo_path && (
+  <button
+    type="button"
+    className="btn btn-quiet"
+    onClick={async () => {
+      const { data, error } = await supabase.storage
+        .from("spare-parts-photos")
+        .createSignedUrl(request.photo_path, 60);
+
+      if (error || !data?.signedUrl) {
+        alert("Unable to open photo");
+        return;
+      }
+
+      window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+    }}
+  >
+    View Uploaded Photo
+  </button>
+)}
+    <p>Reference: {request.id}</p>
+    <p>Status: {request.status || "Pending"}</p>
+    <p>Date: {new Date(request.created_at).toLocaleString()}</p>
+  </div>
+))}
   </div>
 )}
  {accountMode && (
