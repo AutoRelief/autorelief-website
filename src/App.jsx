@@ -693,6 +693,9 @@ function App() {
   const [description, setDescription] = useState("");
   const [session, setSession] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isProvider, setIsProvider] = useState(false);
+const [providerId, setProviderId] = useState(null);
+const [showProviderDashboard, setShowProviderDashboard] = useState(false);
 const [showAdminDashboard, setShowAdminDashboard] = useState(false);
 const [adminRequests, setAdminRequests] = useState([]);
 const [adminLoading, setAdminLoading] = useState(false);
@@ -704,6 +707,9 @@ const [adminPartError, setAdminPartError] = useState("");
   let active = true;
 
   setIsAdmin(false);
+   setIsProvider(false);
+setProviderId(null);
+setShowProviderDashboard(false); 
   setShowAdminDashboard(false);
   setAdminRequests([]);
   setAdminError("");
@@ -712,6 +718,12 @@ setAdminPartRequests([]);
 setAdminPartLoading(false);
 setAdminPartError("");
   if (supabase && session?.user?.id) {
+    supabase.rpc("get_my_provider_id").then(({ data, error }) => {
+  if (active) {
+    setIsProvider(!error && Boolean(data));
+    setProviderId(error ? null : data);
+  }
+});
     supabase.rpc("is_admin").then(({ data, error }) => {
       if (active) {
         setIsAdmin(!error && data === true);
@@ -1326,8 +1338,30 @@ const submitPartRequest = async (e) => {
   >
     Admin Dashboard
   </button>
+)}{isProvider && (
+  <button
+    type="button"
+    className="btn btn-primary"
+    onClick={() => setShowProviderDashboard(true)}
+  >
+    Provider Dashboard
+  </button>
 )} </> : <><button className="btn btn-primary" onClick={()=>setAccountMode("register")}>Create account</button><button className="btn btn-quiet" onClick={()=>setAccountMode("login")}>Log in</button><a className="btn btn-quiet" href="#rescue" onClick={()=>setAccountMode("")}>Continue as guest</a></>}
           </div>
+        {session && isProvider && showProviderDashboard && (
+  <div className="provider-form" style={{ marginTop: 20 }}>
+    <h3>Provider Dashboard</h3>
+    <p>View and manage your assigned service requests.</p>
+
+    <button
+      type="button"
+      className="btn btn-quiet"
+      onClick={() => setShowProviderDashboard(false)}
+    >
+      Close
+    </button>
+  </div>
+)}
           {session && !session.user.is_anonymous && showMyRequests && (
   <div className="provider-form" style={{marginTop:20}}>
     <h3>My Rescue Requests</h3>
